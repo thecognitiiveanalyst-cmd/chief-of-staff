@@ -1,0 +1,13 @@
+{
+  "name": "Chief of Staff",
+  "short_name": "Chief",
+  "description": "Craft-styled Chief of Staff: Inbox dumps, Today's 3, AI-scheduled Recurring Loops with live Google Calendar, and 3:00 PM Batch.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F7F5",
+  "theme_color": "#F7F7F5",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

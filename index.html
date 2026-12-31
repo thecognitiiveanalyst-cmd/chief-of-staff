@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#F7F7F5" />
+<title>Chief of Staff</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<style>
+  /* Craft-inspired light editorial design system (warm paper canvas, pure white cards, sky-blue pills, floating bottom-right FAB) */
+  :root {
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --pill: #EEEEEC;
+    --pill-hover: #E5E5E2;
+    --border: rgba(24, 24, 27, 0.08);
+    --border-strong: rgba(24, 24, 27, 0.14);
+    --ink: #18181B;
+    --ink-2: #3F3F46;
+    --muted: #71717A;
+    --blue: #2574F4;
+    --blue-bg: #EBF3FE;
+    --green: #1E8E5A;
+    --green-bg: #E8F7EF;
+    --amber: #C4710E;
+    --amber-bg: #FEF3E2;
+    --red: #D13A3A;
+    --red-bg: #FDECEC;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+    --shadow-lg: 0 16px 42px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.05);
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  body { min-height: 100vh; padding-bottom: 104px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; padding: 0; }
+  a { color: var(--blue); text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .shell { max-width: 1040px; margin: 0 auto; padding: 16px 18px 28px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
+  @media (min-width: 880px) {
+    .grid { grid-template-columns: minmax(0, 1fr) 330px; }
+    body { padding-bottom: 40px; }
+  }
+
+  /* Craft Top Chrome */
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .avatar-wrap { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: #FFF; display: grid; place-items: center; font-weight: 700; font-size: 13px; letter-spacing: -0.02em; position: relative; }
+  .status-dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 99px; background: var(--green); border: 2px solid var(--bg); }
+  .status-dot.off { background: var(--amber); }
+  .sync-meta { font-size: 12.5px; color: var(--muted); }
+
+  .top-pill { display: inline-flex; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 4px; box-shadow: var(--shadow-sm); }
+  .icon-btn { height: 32px; padding: 0 11px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 550; color: var(--ink-2); }
+  .icon-btn:hover { background: var(--pill); color: var(--ink); }
+
+  /* Craft Bold Page Title & Filter Pill Strip */
+  .page-title { margin: 2px 0 14px; font-size: 30px; font-weight: 720; letter-spacing: -0.03em; line-height: 1.1; }
+  .pill-bar { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; scrollbar-width: none; }
+  .pill-bar::-webkit-scrollbar { display: none; }
+  .nav-pill { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 99px; background: var(--pill); color: var(--ink-2); font-size: 14px; font-weight: 580; white-space: nowrap; transition: background 0.14s, color 0.14s; }
+  .nav-pill:hover { background: var(--pill-hover); }
+  .nav-pill.on { background: var(--blue-bg); color: var(--blue); font-weight: 650; }
+  .nav-pill svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .pill-ct { font-family: var(--mono); font-size: 11.5px; padding: 1px 6px; border-radius: 99px; background: rgba(24,24,27,0.08); color: var(--ink-2); }
+  .nav-pill.on .pill-ct { background: rgba(37,116,244,0.16); color: var(--blue); }
+
+  /* Craft Section Headers */
+  .sec-row { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; gap: 8px; }
+  .sec-title { display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 680; color: var(--ink); letter-spacing: -0.01em; }
+  .sec-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* Pulse & Coach Note */
+  .pulse-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  @media (min-width: 600px) { .pulse-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pulse-card { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; box-shadow: var(--shadow-sm); min-width: 0; }
+  .pulse-card small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .pulse-card strong { display: block; font-size: 13px; font-weight: 650; font-family: var(--mono); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .coach-banner { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: 13px; padding: 11px 14px; font-size: 13.5px; color: var(--ink-2); margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+
+  /* Craft Task Rows & Cards */
+  .list-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 14px; }
+  .task-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 15px; border-bottom: 1px solid var(--border); transition: background 0.12s; }
+  .task-row:last-child { border-bottom: none; }
+  .task-row.done { opacity: 0.52; }
+  .chk { width: 20px; height: 20px; border-radius: 6px; border: 1.6px solid #C6C6CC; background: #FFF; display: grid; place-items: center; flex-shrink: 0; margin-top: 2px; transition: all 0.14s; }
+  .chk:hover { border-color: var(--blue); }
+  .chk.on { background: var(--blue); border-color: var(--blue); color: #FFF; }
+  .chk svg { width: 13px; height: 13px; }
+  .task-body { min-width: 0; flex: 1; }
+  .task-title { font-size: 15px; font-weight: 580; color: var(--ink); line-height: 1.35; }
+  .task-row.done .task-title { text-decoration: line-through; color: var(--muted); }
+  .task-sub { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.42; }
+  .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 7px; font-size: 12.5px; }
+  .time-chip { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); font-weight: 600; font-family: var(--mono); font-size: 12px; }
+  .tag-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; background: var(--pill); color: var(--ink-2); }
+  .tag-chip.blue { background: var(--blue-bg); color: var(--blue); }
+  .tag-chip.green { background: var(--green-bg); color: var(--green); }
+  .tag-chip.amber { background: var(--amber-bg); color: var(--amber); }
+  .tag-chip.red { background: var(--red-bg); color: var(--red); }
+
+  .more-btn { width: 30px; height: 30px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; flex-shrink: 0; }
+  .more-btn:hover { background: var(--pill); color: var(--ink); }
+
+  .next-note { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--bg); font-size: 12.5px; color: var(--ink-2); }
+  .copy-pre { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; white-space: pre-wrap; max-height: 120px; overflow-y: auto; color: var(--ink-2); }
+
+  .act-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: var(--pill); color: var(--ink); transition: background 0.12s; }
+  .btn:hover { background: var(--pill-hover); }
+  .btn.blue { background: var(--blue); color: #FFF; }
+  .btn.blue:hover { filter: brightness(0.95); }
+  .btn.tint { background: var(--blue-bg); color: var(--blue); }
+  .btn.green { background: var(--green-bg); color: var(--green); }
+  .btn.amber { background: var(--amber-bg); color: var(--amber); }
+  .btn.full { width: 100%; padding: 11px 16px; font-size: 14.5px; border-radius: 12px; }
+
+  /* Clickable A/B Options */
+  .opts { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+  .opt-btn { text-align: left; padding: 9px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; color: var(--ink); font-weight: 500; }
+  .opt-btn:hover { border-color: var(--blue); background: var(--blue-bg); }
+  .opt-btn.picked { background: var(--green-bg); border-color: rgba(30,142,90,0.35); color: var(--green); font-weight: 620; }
+
+  /* Dump Composer */
+  .dump-input { width: 100%; min-height: 108px; resize: vertical; border: 1px solid var(--border-strong); border-radius: 13px; background: var(--bg); padding: 12px 13px; font-size: 15px; line-height: 1.45; color: var(--ink); }
+  .dump-input:focus { outline: none; border-color: var(--blue); background: #FFF; }
+  .intuit-box { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--blue-bg); border: 1px solid rgba(37,116,244,0.2); font-size: 12.5px; color: var(--ink); display: none; }
+  .intuit-box.show { display: block; }
+
+  /* Calendar Timeline Rail */
+  .rail-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow-sm); margin-bottom: 14px; }
+  .cal-day-hd { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 12px 0 6px; }
+  .cal-day-hd:first-child { margin-top: 2px; }
+  .cal-ev { display: flex; gap: 10px; padding: 7px 9px; border-radius: 10px; background: var(--bg); margin-bottom: 6px; font-size: 12.5px; align-items: baseline; }
+  .cal-ev.task { background: var(--blue-bg); }
+  .cal-time { font-family: var(--mono); font-size: 11.5px; color: var(--blue); font-weight: 600; white-space: nowrap; min-width: 64px; }
+  .cal-ev:not(.task) .cal-time { color: var(--muted); }
+
+  /* Craft Signature Bottom-Right Floating Action Dock */
+  .fab-dock { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 45; display: flex; align-items: center; gap: 10px; }
+  .fab-ring { width: 46px; height: 46px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-lg); display: grid; place-items: center; }
+  .fab-ring span { width: 22px; height: 22px; border-radius: 99px; background: conic-gradient(from 180deg, #2574F4, #7C5CFC, #E56A9B, #F5A623, #2574F4); padding: 3px; display: grid; place-items: center; }
+  .fab-ring span i { width: 100%; height: 100%; border-radius: 99px; background: var(--surface); display: block; }
+  .fab-plus { width: 48px; height: 48px; border-radius: 99px; background: var(--ink); color: #FFF; box-shadow: var(--shadow-lg); display: grid; place-items: center; font-size: 24px; font-weight: 400; line-height: 1; }
+  .fab-plus:hover { transform: scale(1.04); }
+
+  /* Craft Floating Popover Sheet */
+  .backdrop { position: fixed; inset: 0; background: rgba(24,24,27,0.28); backdrop-filter: blur(2px); z-index: 60; display: flex; align-items: flex-end; justify-content: center; padding: 14px; }
+  @media (min-width: 640px) { .backdrop { align-items: center; } }
+  .backdrop[hidden] { display: none; }
+  .sheet { width: 100%; max-width: 420px; background: var(--surface); border-radius: 22px; padding: 16px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+  .sheet-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sheet-hd h2 { margin: 0; font-size: 16px; font-weight: 680; }
+  .menu-item { width: 100%; text-align: left; padding: 11px 12px; border-radius: 11px; font-size: 14.5px; font-weight: 520; display: flex; align-items: center; justify-content: space-between; color: var(--ink); }
+  .menu-item:hover { background: var(--bg); }
+  .menu-item.danger { color: var(--red); }
+  .menu-sep { height: 1px; background: var(--border); margin: 6px 0; }
+  .field { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border-strong); background: var(--bg); font-size: 14.5px; margin-bottom: 10px; }
+  .field:focus { outline: none; border-color: var(--blue); background: #FFF; }
+
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--ink); color: #FFF; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 580; z-index: 90; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity 0.16s; max-width: 90vw; text-align: center; }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13.5px; }
+  .only-mobile { display: block; }
+  .only-desktop { display: none; }
+  @media (min-width: 880px) { .only-mobile { display: none; } .only-desktop { display: block; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="avatar-wrap">
+      <div class="avatar">CS<span id="sdot" class="status-dot off" aria-hidden="true"></span></div>
+      <div>
+        <div style="font-size:13.5px;font-weight:650;line-height:1.2">Chief of Staff</div>
+        <div id="subline" class="sync-meta">Loading…</div>
+      </div>
+    </div>
+    <div class="top-pill">
+      <button id="syncBtn" class="icon-btn" type="button" title="Sync now">Sync</button>
+      <button id="acctBtn" class="icon-btn" type="button" title="Account">•••</button>
+    </div>
+  </header>
+
+  <h1 id="viewTitle" class="page-title">Today's 3</h1>
+
+  <nav class="pill-bar" role="tablist" aria-label="Views">
+    <button class="nav-pill" data-tab="inbox" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+      <span>Inbox</span><span id="ct-inbox" class="pill-ct">0</span>
+    </button>
+    <button class="nav-pill on" data-tab="top3" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="M2 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M16 18a4 4 0 0 0-8 0"/><line x1="2" y1="22" x2="22" y2="22"/></svg>
+      <span>Today's 3</span><span id="ct-top3" class="pill-ct">0</span>
+    </button>
+    <button class="nav-pill" data-tab="schedule" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Schedule &amp; Recurring</span><span id="ct-rec" class="pill-ct">0</span>
+    </button>
+    <button class="nav-pill" data-tab="batch" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>3:00 PM Batch</span><span id="ct-batch" class="pill-ct">0</span>
+    </button>
+  </nav>
+
+  <div class="grid">
+    <main id="mainCol"></main>
+    <aside id="railCol" class="only-desktop"></aside>
+  </div>
+</div>
+
+<!-- Craft Bottom-Right Floating Action Dock -->
+<div class="fab-dock">
+  <button id="fabVoice" class="fab-ring" type="button" title="Quick Dump (Voice / AI Triage)" aria-label="Quick Dump"><span><i></i></span></button>
+  <button id="fabPlus" class="fab-plus" type="button" title="Add One-Off or Recurring Task" aria-label="Add Task">+</button>
+</div>
+
+<!-- Craft Floating Action / Reschedule Sheet -->
+<div id="actionSheet" class="backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetHeading">
+    <div class="sheet-hd">
+      <h2 id="sheetHeading">Reschedule &amp; Actions</h2>
+      <button id="closeAction" class="btn" type="button">Close</button>
+    </div>
+    <div id="actionBody"></div>
+  </div>
+</div>
+
+<!-- Quick Dump Modal (from + FAB anywhere) -->
+<div id="dumpModal" class="backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dumpModalTitle">
+    <div class="sheet-hd">
+      <h2 id="dumpModalTitle">Dump One-Off or Loop</h2>
+      <button id="closeDump" class="btn" type="button">Cancel</button>
+    </div>
+    <textarea id="quickDumpBox" class="dump-input" placeholder="Speak with Wispr Flow or phone mic — e.g. 'check eBay & FB Marketplace buyer messages' or 'call PSE'…"></textarea>
+    <div id="quickIntuit" class="intuit-box"></div>
+    <div class="act-row" style="margin-top:10px">
+      <button id="qTagAuto" class="btn tint" data-qtag="auto" type="button">Auto-Triage (3 PM)</button>
+      <button id="qTagUrg" class="btn" data-qtag="urgent" type="button">Same-Day Emergency</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px">Zero veteran names or medical details (Case # only).</div>
+    <div style="margin-top:12px">
+      <button id="quickDumpSubmit" class="btn blue full" type="button">Save &amp; Offload</button>
+    </div>
+  </div>
+</div>
+
+<!-- Account Modal -->
+<div id="acctModal" class="backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+    <div class="sheet-hd">
+      <h2 id="acctTitle">Cloud Sync</h2>
+      <button id="closeAcct" class="btn" type="button">Close</button>
+    </div>
+    <div id="acctBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const SB = "https://ufulshgwdukeygcrakze.supabase.co";
+  const SK = "sb_publishable_ZdqXFMrea5fp_Fv-Hzn5ng_lJb5tTkU";
+  const STORE_KEY = "cos_v2_craft_state";
+  const AUTH_KEY = "pbauth";
+
+  const DEFAULT_STATE = {
+    ts: 0,
+    day: "",
+    dayLabel: "Sign in to sync",
+    pulse: { freeCash: "—", cliff: "—", pipeline: "—", workout: "—" },
+    coachNote: "Sign in via ••• (or open in a browser already signed into Baseline) to load your private Top 3, Recurring Loops, GCal Schedule, and 3:00 PM Batch.",
+    top3: [],
+    recurring: [],
+    gcal: [],
+    batch3pm: { needsYou: [], handled: [], parked: [] },
+    dumps: []
+  };
+
+  let st = loadLocal();
+  let tab = ["inbox", "top3", "schedule", "batch"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "top3";
+  let au = loadAuth();
+  let syncMsg = au ? "Ready" : "Sign in to sync";
+  let pushTimer = null;
+  let dumpTag = "auto";
+  let qTag = "auto";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  const hhmm = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+  // Client-side instant recurring intuition (mirrors scripts/recurring-engine.mjs)
+  function intuitLocal(text) {
+    const s = String(text || "").trim();
+    if (!s) return null;
+    if (/\b(ebay|facebook marketplace|fb marketplace|offerup|poshmark|vinted|buyer messages?|selling|resale)\b/i.test(s)) {
+      return { recurring: true, rank: "Front-1", cadence: "Daily 10m (3:00 PM Batch)", retire: "Until items sell", slot: "3:00–3:10 PM (protects morning Client Block)" };
+    }
+    if (/\b(weekly claim|esd|upwork|job search)\b/i.test(s)) {
+      return { recurring: true, rank: "Front-1", cadence: "Weekly (Sun claim · Thu check)", retire: "Until SEAP approved", slot: "3:00–3:15 PM" };
+    }
+    if (/\b(every day|daily|each day|for the last \d+ days|every morning|every evening|recurring|keep checking|check daily)\b/i.test(s)) {
+      return { recurring: true, rank: "Front-2", cadence: "Daily 10m (3:00 PM Batch)", retire: "Tap Retire when finished", slot: "2:30–5:30 PM Quick-fix slot" };
+    }
+    if (/\b(every week|weekly)\b/i.test(s)) {
+      return { recurring: true, rank: "Front-2", cadence: "Weekly (30m)", retire: "Standing weekly rhythm", slot: "2:30–5:30 PM Deep slot" };
+    }
+    return null;
+  }
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      return mergeState(DEFAULT_STATE, JSON.parse(raw));
+    } catch { return structuredClone(DEFAULT_STATE); }
+  }
+
+  function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch {} }
+  function loadAuth() { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch { return null; } }
+  function saveAuth() { try { au ? localStorage.setItem(AUTH_KEY, JSON.stringify(au)) : localStorage.removeItem(AUTH_KEY); } catch {} }
+
+  {
+    const h = location.hash || "";
+    if (h.includes("access_token=")) {
+      const q = new URLSearchParams(h.slice(1));
+      if (q.get("access_token")) {
+        au = { at: q.get("access_token"), rt: q.get("refresh_token"), exp: Date.now() + (+q.get("expires_in") || 3600) * 1000, m: 1 };
+        saveAuth();
+        history.replaceState(null, "", location.pathname + "#top3");
+        tab = "top3";
+      }
+    }
+  }
+
+  function mergeState(base, incoming) {
+    if (!incoming || typeof incoming !== "object") return structuredClone(base);
+    const newer = (incoming.ts || 0) >= (base.ts || 0) ? incoming : base;
+    const older = newer === incoming ? base : incoming;
+    const out = structuredClone(newer);
+    const dMap = new Map();
+    for (const d of (older.dumps || [])) if (d && d.id) dMap.set(d.id, d);
+    for (const d of (newer.dumps || [])) if (d && d.id) dMap.set(d.id, d);
+    out.dumps = Array.from(dMap.values()).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+    out.top3 = out.top3 || [];
+    out.recurring = out.recurring || [];
+    out.gcal = out.gcal || [];
+    out.batch3pm = out.batch3pm || { needsYou: [], handled: [], parked: [] };
+    out.pulse = out.pulse || {};
+    return out;
+  }
+
+  async function tok() {
+    if (!au) return null;
+    if (Date.now() > (au.exp || 0) - 60000) {
+      const r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { apikey: SK, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: au.rt })
+      });
+      if (!r.ok) {
+        if (r.status < 500) { au = null; saveAuth(); syncMsg = "Signed out"; updateChrome(); }
+        return null;
+      }
+      const j = await r.json();
+      au = { m: au.m || 1, at: j.access_token, rt: j.refresh_token, exp: Date.now() + j.expires_in * 1000 };
+      saveAuth();
+    }
+    return au.at;
+  }
+
+  const uid = (t) => JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
+  const H = (t) => ({ apikey: SK, Authorization: "Bearer " + t, "Content-Type": "application/json" });
+
+  async function push() {
+    if (!au) return;
+    try {
+      const t = await tok();
+      if (!t) return;
+      const r = await fetch(SB + "/rest/v1/cos_state?on_conflict=user_id", {
+        method: "POST",
+        headers: { ...H(t), Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ user_id: uid(t), data: st, updated_at: new Date().toISOString() })
+      });
+      syncMsg = r.ok ? "Synced " + hhmm() : "Sync error (" + r.status + ")";
+    } catch { syncMsg = "Offline · saved locally"; }
+    updateChrome();
+  }
+
+  function schedPush() {
+    st.ts = Date.now();
+    saveLocal();
+    if (!au) { syncMsg = "Local only (sign in via •••)"; updateChrome(); return; }
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(push, 500);
+  }
+
+  async function pull() {
+    if (!au) { updateChrome(); return; }
+    syncMsg = "Syncing…";
+    updateChrome();
+    try {
+      const t = await tok();
+      if (!t) return;
+      const r = await fetch(SB + "/rest/v1/cos_state?select=data", { headers: H(t) });
+      if (!r.ok) { syncMsg = "Sync error (" + r.status + ")"; updateChrome(); return; }
+      const rows = await r.json();
+      const remote = rows && rows[0] ? rows[0].data : null;
+      if (remote && Object.keys(remote).length) {
+        st = mergeState(st, remote);
+        saveLocal();
+        if ((st.ts || 0) > (remote.ts || 0)) await push();
+        else syncMsg = "Synced " + hhmm();
+        render();
+      } else {
+        syncMsg = "Connected · awaiting first seed";
+      }
+    } catch { syncMsg = "Offline · using cached copy"; }
+    updateChrome();
+  }
+
+  async function sendMagicLink(email) {
+    try {
+      const redir = location.origin + location.pathname;
+      const r = await fetch(SB + "/auth/v1/otp?redirect_to=" + encodeURIComponent(redir), {
+        method: "POST",
+        headers: { apikey: SK, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, create_user: false })
+      });
+      return r.ok ? "Check your email and tap the sign-in link on this device." : "Could not send link (" + r.status + ").";
+    } catch { return "Offline. Connect and try again."; }
+  }
+
+  let toastT = null;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  const TITLES = { inbox: "Inbox", top3: "Today's 3", schedule: "Schedule & Recurring", batch: "3:00 PM Batch" };
+  const CHECK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
+  const CLOCK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+
+  function updateChrome() {
+    $("sdot").className = "status-dot" + (au ? "" : " off");
+    $("subline").textContent = (st.dayLabel || "Today") + " · " + syncMsg;
+    $("viewTitle").textContent = TITLES[tab] || "Today's 3";
+    $("ct-inbox").textContent = (st.dumps || []).filter((d) => d.status === "new").length;
+    $("ct-top3").textContent = (st.top3 || []).filter((t) => t.status !== "done").length;
+    $("ct-rec").textContent = (st.recurring || []).filter((r) => r.status !== "retired").length;
+    $("ct-batch").textContent = ((st.batch3pm && st.batch3pm.needsYou) || []).filter((b) => b.status !== "done").length;
+    document.querySelectorAll(".nav-pill").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  }
+
+  function renderInbox() {
+    const dumps = st.dumps || [];
+    const open = dumps.filter((d) => d.status === "new");
+    const done = dumps.filter((d) => d.status !== "new");
+    let h = `
+      <div class="rail-card">
+        <div class="sec-title" style="margin-bottom:8px">Drop a one-off or recurring loop</div>
+        <textarea id="inboxBox" class="dump-input" placeholder="Speak with Wispr Flow or phone mic — AI intuits if it's recurring and weighs it against your GCal & Compass…"></textarea>
+        <div id="inboxIntuit" class="intuit-box"></div>
+        <div class="act-row">
+          <button class="btn ${dumpTag === "auto" ? "tint" : ""}" data-dtag="auto" type="button">Auto-Triage (3 PM)</button>
+          <button class="btn ${dumpTag === "urgent" ? "amber" : ""}" data-dtag="urgent" type="button">Same-Day Emergency</button>
+          <button id="inboxSubmit" class="btn blue" style="margin-left:auto" type="button">Capture</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:9px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+          <span>Zero veteran names or medical details (Case # only).</span><span>Ctrl+Enter submits</span>
+        </div>
+      </div>
+      <div class="sec-row"><div class="sec-title">Inbox (${open.length})</div><div class="sec-sub">Held cleanly for 3:00 PM</div></div>
+    `;
+    if (!open.length) {
+      h += `<div class="list-card"><div class="empty">Inbox clear. Dump anything that tries to hijack your focus today.</div></div>`;
+    } else {
+      h += `<div class="list-card">` + open.map((d) => `
+        <div class="task-row">
+          <button class="chk" data-del-dump="${esc(d.id)}" type="button" title="Clear"></button>
+          <div class="task-body">
+            <div class="task-title">${esc(d.text)}</div>
+            <div class="meta-row">
+              <span class="time-chip">${CLOCK_SVG} ${esc(d.at || "Just now")}</span>
+              <span class="tag-chip ${d.tag === "urgent" ? "red" : "blue"}">${esc(d.tag === "urgent" ? "Emergency" : "3 PM Triage")}</span>
+              ${d.intuit ? `<span class="tag-chip amber">Recurring · ${esc(d.intuit.cadence)}</span>` : ""}
+            </div>
+          </div>
+          <button class="more-btn" data-promote-rec="${esc(d.id)}" type="button" title="Promote to Recurring Loop">↻</button>
+        </div>
+      `).join("") + `</div>`;
+    }
+    if (done.length) {
+      h += `<details style="margin-top:12px"><summary class="sec-row"><div class="sec-title" style="color:var(--muted)">Triaged (${done.length}) ▾</div></summary><div class="list-card">` +
+        done.slice(0, 12).map((d) => `<div class="task-row done"><div class="chk on">${CHECK_SVG}</div><div class="task-body"><div class="task-title">${esc(d.text)}</div><div class="task-sub">${esc(d.resolution || d.status)}</div></div></div>`).join("") +
+        `</div></details>`;
+    }
+    return h;
+  }
+
+  function renderTop3() {
+    const p = st.pulse || {};
+    const items = st.top3 || [];
+    const activeRecToday = (st.recurring || []).filter((r) => r.status !== "retired" && r.doneDay !== st.day);
+    let h = `
+      <div class="pulse-strip">
+        <div class="pulse-card"><small>Free Cash</small><strong>${esc(p.freeCash || "—")}</strong></div>
+        <div class="pulse-card"><small>Hard Cliff</small><strong>${esc(p.cliff || "—")}</strong></div>
+        <div class="pulse-card"><small>Anchorpoint</small><strong>${esc(p.pipeline || "—")}</strong></div>
+        <div class="pulse-card"><small>Baseline</small><strong>${esc(p.workout || "—")}</strong></div>
+      </div>
+      <div class="coach-banner">${esc(st.coachNote || "")}</div>
+      <div class="sec-row"><div class="sec-title">Today's 3 Priorities</div><div class="sec-sub">Max 3 before 3:00 PM</div></div>
+    `;
+    if (!items.length) {
+      h += `<div class="list-card"><div class="empty">No Top 3 loaded yet. Tap <b>•••</b> to sign in and sync your private Chief of Staff state.</div></div>`;
+    } else {
+      h += `<div class="list-card">` + items.map((t) => {
+        const done = t.status === "done";
+        const cls = t.lane === "Revenue" ? "green" : t.lane === "HIPAA" ? "red" : t.lane === "Cash" ? "amber" : "blue";
+        return `
+          <div class="task-row ${done ? "done" : ""}">
+            <button class="chk ${done ? "on" : ""}" data-t-done="${esc(t.id)}" type="button" aria-label="Toggle done">${done ? CHECK_SVG : ""}</button>
+            <div class="task-body">
+              <div class="task-title">${esc(t.title)}</div>
+              <div class="task-sub">${esc(t.why || "")}</div>
+              ${t.nextStep ? `<div class="next-note"><b>Next:</b> ${esc(t.nextStep)}</div>` : ""}
+              ${t.stuckNote ? `<div class="next-note" style="background:var(--amber-bg);color:var(--amber)"><b>Blocker:</b> ${esc(t.stuckNote)}</div>` : ""}
+              <div class="meta-row">
+                ${t.timeSlot ? `<span class="time-chip">${CLOCK_SVG} ${esc(t.timeSlot)}</span>` : ""}
+                <span class="tag-chip ${cls}">${esc(t.lane || "Focus")}</span>
+                ${t.status === "deferred" ? `<span class="tag-chip amber">Moved to 3:00 PM</span>` : ""}
+              </div>
+            </div>
+            <button class="more-btn" data-open-menu="top3:${esc(t.id)}" type="button" aria-label="Reschedule or actions">•••</button>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    if (activeRecToday.length) {
+      h += `<div class="sec-row"><div class="sec-title">Due Recurring Loops Today (${activeRecToday.length})</div><button class="sec-sub" data-tab="schedule" type="button" style="color:var(--blue);font-weight:600">All &amp; GCal →</button></div><div class="list-card">` +
+        activeRecToday.map((r) => `
+          <div class="task-row">
+            <button class="chk" data-r-today="${esc(r.id)}" type="button" aria-label="Done today"></button>
+            <div class="task-body">
+              <div class="task-title">${esc(r.title)}</div>
+              <div class="meta-row">
+                <span class="time-chip">${CLOCK_SVG} ${esc(r.suggestedSlotToday || r.preferredSlot || "3:00 PM")}</span>
+                <span class="tag-chip blue">${esc(r.cadence)}</span>
+                <span class="tag-chip ${r.rank === "Front-1" ? "amber" : ""}">${esc(r.rank || "Upkeep")}</span>
+              </div>
+            </div>
+            <button class="more-btn" data-open-menu="rec:${esc(r.id)}" type="button" aria-label="Recurring actions">•••</button>
+          </div>
+        `).join("") + `</div>`;
+    }
+    return h;
+  }
+
+  function renderSchedule() {
+    const active = (st.recurring || []).filter((r) => r.status !== "retired");
+    const retired = (st.recurring || []).filter((r) => r.status === "retired");
+    let h = `<div class="sec-row"><div class="sec-title">AI-Scheduled Recurring Loops (${active.length})</div><div class="sec-sub">Weighed against Compass &amp; GCal</div></div>`;
+    if (!active.length) {
+      h += `<div class="list-card"><div class="empty">No active recurring loops yet. Dump an ongoing check (like eBay / FB Marketplace messages) and it appears here automatically.</div></div>`;
+    } else {
+      h += `<div class="list-card">` + active.map((r) => {
+        const doneToday = r.doneDay === st.day;
+        return `
+          <div class="task-row ${doneToday ? "done" : ""}">
+            <button class="chk ${doneToday ? "on" : ""}" data-r-today="${esc(r.id)}" type="button">${doneToday ? CHECK_SVG : ""}</button>
+            <div class="task-body">
+              <div class="task-title">${esc(r.title)}</div>
+              <div class="task-sub">${esc(r.whySlot || "")}</div>
+              <div class="meta-row">
+                <span class="time-chip">${CLOCK_SVG} ${esc(r.suggestedSlotToday || r.preferredSlot || "3:00 PM")}</span>
+                <span class="tag-chip blue">${esc(r.cadence)}</span>
+                <span class="tag-chip ${r.rank === "Front-1" ? "amber" : ""}">${esc(r.rank || "Front-2")}</span>
+                ${r.retireCondition ? `<span class="tag-chip">${esc(r.retireCondition)}</span>` : ""}
+                ${r.gcalBooked ? `<span class="tag-chip green">On GCal</span>` : r.gcalRequested ? `<span class="tag-chip amber">GCal Requested</span>` : ""}
+              </div>
+              <div class="act-row">
+                ${!r.gcalBooked && !r.gcalRequested ? `<button class="btn tint" data-r-gcal="${esc(r.id)}" type="button">Approve GCal Block</button>` : ""}
+                ${r.kind === "bounded" ? `<button class="btn" data-r-retire="${esc(r.id)}" type="button">Sold / Retire Loop</button>` : ""}
+              </div>
+            </div>
+            <button class="more-btn" data-open-menu="rec:${esc(r.id)}" type="button">•••</button>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    if (retired.length) {
+      h += `<details><summary class="sec-row"><div class="sec-title" style="color:var(--muted)">Retired Loops (${retired.length}) ▾</div></summary><div class="list-card">` +
+        retired.map((r) => `<div class="task-row done"><div class="chk on">${CHECK_SVG}</div><div class="task-body"><div class="task-title">${esc(r.title)}</div><div class="task-sub">Retired</div></div><button class="btn" data-r-retire="${esc(r.id)}" type="button">Restore</button></div>`).join("") +
+        `</div></details>`;
+    }
+
+    h += `<div class="sec-row"><div class="sec-title">Live Google Calendar (Next 7 Days)</div><div class="sec-sub">2:30–5:30 PM personal booking window</div></div>`;
+    h += renderGcalBlock();
+    return h;
+  }
+
+  function renderBatch() {
+    const b = st.batch3pm || { needsYou: [], handled: [], parked: [] };
+    const open = (b.needsYou || []).filter((x) => x.status !== "done");
+    const done = (b.needsYou || []).filter((x) => x.status === "done");
+    const handled = b.handled || [];
+    const parked = b.parked || [];
+
+    let h = `<div class="sec-row"><div class="sec-title">Needs Your Click (${open.length})</div><div class="sec-sub">Real gates only · 3:00 PM</div></div>`;
+    if (!open.length) {
+      h += `<div class="list-card"><div class="empty" style="color:var(--green);font-weight:600">All 3:00 PM gates cleared.</div></div>`;
+    } else {
+      h += `<div class="list-card">` + open.map((x) => {
+        const gCls = x.gate === "Money" ? "amber" : x.gate === "HIPAA" ? "red" : "blue";
+        const opts = (x.options && x.options.length) ? `<div class="opts">${x.options.map((o, oi) => `<button class="opt-btn ${x.answer === o ? "picked" : ""}" data-b-opt="${esc(x.id)}" data-oi="${oi}" type="button">${esc(o)}</button>`).join("")}</div>` : "";
+        return `
+          <div class="task-row">
+            <button class="chk" data-b-done="${esc(x.id)}" type="button" aria-label="Mark done"></button>
+            <div class="task-body">
+              <div class="task-title">${esc(x.title)}</div>
+              ${x.context ? `<div class="task-sub">${esc(x.context)}</div>` : ""}
+              ${x.copy ? `<div class="copy-pre">${esc(x.copy)}</div>` : ""}
+              ${opts}
+              <div class="meta-row">
+                <span class="time-chip">${CLOCK_SVG} 3:00 PM</span>
+                <span class="tag-chip ${gCls}">${esc(x.gate || "Gate")}</span>
+              </div>
+              <div class="act-row">
+                ${x.copy ? `<button class="btn blue" data-copy-id="${esc(x.id)}" type="button">Copy Text</button>` : ""}
+                ${x.link ? `<a class="btn tint" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.linkLabel || "Open Page")} ↗</a>` : ""}
+              </div>
+            </div>
+            <button class="more-btn" data-open-menu="batch:${esc(x.id)}" type="button">•••</button>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    if (done.length) {
+      h += `<details><summary class="sec-row"><div class="sec-title" style="color:var(--muted)">Cleared Today (${done.length}) ▾</div></summary><div class="list-card">` +
+        done.map((x) => `<div class="task-row done"><button class="chk on" data-b-done="${esc(x.id)}" type="button">${CHECK_SVG}</button><div class="task-body"><div class="task-title">${esc(x.title)}</div>${x.answer ? `<div class="task-sub">Picked: ${esc(x.answer)}</div>` : ""}</div></div>`).join("") +
+        `</div></details>`;
+    }
+
+    h += `<div class="sec-row"><div class="sec-title">Handled Silently (${handled.length})</div><div class="sec-sub">Autonomous receipts</div></div>`;
+    h += `<div class="list-card">` + (handled.length ? handled.map((it) => `
+      <div class="task-row">
+        <div class="chk on" style="background:var(--green);border-color:var(--green)">${CHECK_SVG}</div>
+        <div class="task-body">
+          <div class="task-title">${esc(it.title)}</div>
+          ${it.detail ? `<div class="task-sub">${esc(it.detail)}</div>` : ""}
+          <div class="meta-row"><span class="tag-chip green">${esc(it.at || "Done")}</span></div>
+        </div>
+      </div>
+    `).join("") : `<div class="empty">No autonomous receipts yet.</div>`) + `</div>`;
+
+    if (parked.length) {
+      h += `<details><summary class="sec-row"><div class="sec-title" style="color:var(--muted)">Parked / Later (${parked.length}) ▾</div></summary><div class="list-card">` +
+        parked.map((p) => `<div class="task-row"><div class="task-body"><div class="task-title">${esc(p.title)}</div></div><span class="tag-chip">${esc(p.when || "Later")}</span></div>`).join("") +
+        `</div></details>`;
+    }
+    return h;
+  }
+
+  function renderGcalBlock(limitDays = 7) {
+    const evs = st.gcal || [];
+    if (!evs.length) return `<div class="rail-card"><div class="empty" style="padding:14px">No Google Calendar events synced yet.</div></div>`;
+    const byDay = new Map();
+    for (const e of evs) {
+      if (!byDay.has(e.day)) byDay.set(e.day, []);
+      byDay.get(e.day).push(e);
+    }
+    const days = Array.from(byDay.keys()).sort().slice(0, limitDays);
+    const fmtDay = (d) => {
+      try { return new Date(d + "T12:00:00-08:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+      catch { return d; }
+    };
+    return `<div class="rail-card">` + days.map((d) => `
+      <div class="cal-day-hd">${esc(fmtDay(d))}</div>
+      ${byDay.get(d).map((ev) => `
+        <div class="cal-ev ${ev.isTask ? "task" : ""}">
+          <span class="cal-time">${esc(ev.startLabel)}</span>
+          <span style="flex:1;min-width:0">${esc(ev.summary)}${ev.rank ? ` <span class="tag-chip blue" style="margin-left:4px">${esc(ev.rank)}</span>` : ""}</span>
+        </div>
+      `).join("")}
+    `).join("") + `</div>`;
+  }
+
+  function renderRail() {
+    const activeRec = (st.recurring || []).filter((r) => r.status !== "retired");
+    return `
+      <div class="sec-row" style="margin-top:0"><div class="sec-title">GCal &amp; Protected Blocks</div><div class="sec-sub">Next 3 days</div></div>
+      <div class="rail-card" style="padding:11px 13px;margin-bottom:12px">
+        <div style="font-size:12px;color:var(--muted);line-height:1.5">
+          <b style="color:var(--ink)">Protected Pillars:</b><br/>
+          7:45–11:00 AM · Client Block (sacred)<br/>
+          2:30–5:30 PM · Personal tasks (max 2 deep + 1 quick-fix)<br/>
+          3:00–3:20 PM · Daily One-Offs Batch
+        </div>
+      </div>
+      ${renderGcalBlock(3)}
+      <div class="sec-row"><div class="sec-title">Active Loops (${activeRec.length})</div></div>
+      <div class="rail-card" style="padding:10px 12px">
+        ${activeRec.length ? activeRec.map((r) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px"><div style="font-weight:600">${esc(r.title)}</div><div style="color:var(--blue);font-family:var(--mono);font-size:11.5px">${esc(r.suggestedSlotToday || r.preferredSlot || "3:00 PM")} · ${esc(r.cadence)}</div></div>`).join("") : `<div style="font-size:12.5px;color:var(--muted)">No active loops</div>`}
+      </div>
+    `;
+  }
+
+  function render() {
+    updateChrome();
+    $("mainCol").innerHTML = tab === "inbox" ? renderInbox() : tab === "schedule" ? renderSchedule() : tab === "batch" ? renderBatch() : renderTop3();
+    $("railCol").innerHTML = renderRail();
+    bindIntuitLive("inboxBox", "inboxIntuit");
+  }
+
+  function bindIntuitLive(inputId, boxId) {
+    const inp = $(inputId), box = $(boxId);
+    if (!inp || !box) return;
+    inp.oninput = () => {
+      const h = intuitLocal(inp.value);
+      if (h) {
+        box.classList.add("show");
+        box.innerHTML = `<b>Recurring intuition (${esc(h.rank)}):</b> Looks like a recurring loop — <b>${esc(h.cadence)}</b> at <b>${esc(h.slot)}</b> (${esc(h.retire)}). We'll route it cleanly into Schedule &amp; Recurring.`;
+      } else {
+        box.classList.remove("show");
+        box.innerHTML = "";
+      }
+    };
+  }
+
+  function addDump(text, tag) {
+    const clean = text.trim();
+    if (!clean) return false;
+    const h = intuitLocal(clean);
+    const id = "d_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    st.dumps = [{ id, text: clean, tag, at: hhmm(), createdMs: Date.now(), status: "new", intuit: h }, ...(st.dumps || [])];
+    // If client-side intuition recognizes a clear recurring loop, also stage it directly in Schedule & Recurring!
+    if (h && h.recurring) {
+      st.recurring = [{
+        id: "r_" + Date.now(),
+        title: clean.length > 78 ? clean.slice(0, 75) + "…" : clean,
+        kind: "bounded",
+        cadence: h.cadence,
+        durationMin: 10,
+        rank: h.rank,
+        preferredSlot: h.slot,
+        retireCondition: h.retire,
+        whySlot: "Auto-intuited from your dump — weighed against your Compass & GCal.",
+        status: "active",
+        gcalBooked: false,
+        gcalRequested: false,
+        doneDay: ""
+      }, ...(st.recurring || [])];
+    }
+    schedPush();
+    render();
+    toast(h ? "Captured + added to Recurring Loops" : tag === "urgent" ? "Flagged Emergency — synced" : "Captured — held for 3:00 PM");
+    return true;
+  }
+
+  function openMenu(kind, id) {
+    const body = $("actionBody");
+    if (kind === "top3") {
+      const it = (st.top3 || []).find((x) => x.id === id);
+      if (!it) return;
+      $("sheetHeading").textContent = it.title.slice(0, 44);
+      body.innerHTML = `
+        <button class="menu-item" id="mDone"><span>${it.status === "done" ? "Reopen priority" : "Mark Done"}</span><span>✓</span></button>
+        <div class="menu-sep"></div>
+        <div style="font-size:12px;color:var(--muted);padding:4px 12px;font-weight:600">Reschedule</div>
+        <button class="menu-item" id="m3pm"><span>Move to 3:00 PM Batch</span><span style="color:var(--blue)">3:00 PM</span></button>
+        <button class="menu-item" id="mTom"><span>Move to Tomorrow</span><span>→</span></button>
+        <div class="menu-sep"></div>
+        <textarea id="mStuckTxt" class="field" placeholder="Log blocker (optional)…" style="min-height:66px;margin-top:6px">${esc(it.stuckNote || "")}</textarea>
+        <button class="btn blue full" id="mSaveStuck" type="button">Save Blocker for Chief of Staff</button>
+      `;
+      $("mDone").onclick = () => { it.status = it.status === "done" ? "open" : "done"; schedPush(); render(); $("actionSheet").hidden = true; toast("Updated"); };
+      $("m3pm").onclick = () => {
+        it.status = "deferred";
+        st.batch3pm.needsYou = st.batch3pm.needsYou || [];
+        if (!st.batch3pm.needsYou.some((b) => b.id === "def_" + it.id)) {
+          st.batch3pm.needsYou.unshift({ id: "def_" + it.id, gate: it.lane || "Deferred", title: it.title, context: it.nextStep || it.why, status: "open", answer: null });
+        }
+        schedPush(); render(); $("actionSheet").hidden = true; toast("Moved to 3:00 PM Batch");
+      };
+      $("mTom").onclick = () => {
+        it.status = "deferred";
+        st.dumps = [{ id: "d_tom_" + Date.now(), text: "RESCHEDULE TO TOMORROW: " + it.title, tag: "auto", at: hhmm(), createdMs: Date.now(), status: "new" }, ...(st.dumps || [])];
+        schedPush(); render(); $("actionSheet").hidden = true; toast("Queued for Tomorrow's Top 3");
+      };
+      $("mSaveStuck").onclick = () => {
+        const note = $("mStuckTxt").value.trim();
+        if (note) {
+          it.stuckNote = note;
+          st.dumps = [{ id: "d_stk_" + Date.now(), text: "STUCK on '" + it.title + "': " + note, tag: "urgent", at: hhmm(), createdMs: Date.now(), status: "new" }, ...(st.dumps || [])];
+          schedPush(); render(); toast("Blocker logged");
+        }
+        $("actionSheet").hidden = true;
+      };
+    } else if (kind === "rec") {
+      const r = (st.recurring || []).find((x) => x.id === id);
+      if (!r) return;
+      $("sheetHeading").textContent = r.title.slice(0, 44);
+      body.innerHTML = `
+        <button class="menu-item" id="rDoneToday"><span>${r.doneDay === st.day ? "Undo Done Today" : "Mark Done Today"}</span><span>✓</span></button>
+        <button class="menu-item" id="rReqGcal"><span>${r.gcalBooked ? "Already on Google Calendar" : "Request Recurring GCal Block"}</span><span style="color:var(--blue)">GCal</span></button>
+        <div class="menu-sep"></div>
+        <button class="menu-item danger" id="rRet"><span>${r.status === "retired" ? "Restore Loop" : "Retire Loop (Sold / Finished)"}</span><span>✕</span></button>
+      `;
+      $("rDoneToday").onclick = () => { r.doneDay = r.doneDay === st.day ? "" : st.day; schedPush(); render(); $("actionSheet").hidden = true; toast("Updated"); };
+      $("rReqGcal").onclick = () => {
+        r.gcalRequested = true;
+        st.dumps = [{ id: "d_gcal_" + Date.now(), text: "BOOK RECURRING GCAL: " + r.title + " (" + r.cadence + ", slot " + (r.suggestedSlotToday || r.preferredSlot) + ")", tag: "auto", at: hhmm(), createdMs: Date.now(), status: "new" }, ...(st.dumps || [])];
+        schedPush(); render(); $("actionSheet").hidden = true; toast("GCal booking queued");
+      };
+      $("rRet").onclick = () => { r.status = r.status === "retired" ? "active" : "retired"; schedPush(); render(); $("actionSheet").hidden = true; toast(r.status === "retired" ? "Loop retired" : "Loop restored"); };
+    } else if (kind === "batch") {
+      const b = ((st.batch3pm && st.batch3pm.needsYou) || []).find((x) => x.id === id);
+      if (!b) return;
+      $("sheetHeading").textContent = b.title.slice(0, 44);
+      body.innerHTML = `
+        <button class="menu-item" id="bDone"><span>${b.status === "done" ? "Reopen" : "Mark Done"}</span><span>✓</span></button>
+        <button class="menu-item" id="bPark"><span>Park for Later</span><span>→</span></button>
+      `;
+      $("bDone").onclick = () => { b.status = b.status === "done" ? "open" : "done"; schedPush(); render(); $("actionSheet").hidden = true; toast("Updated"); };
+      $("bPark").onclick = () => {
+        b.status = "done";
+        st.batch3pm.parked = [{ id: "pk_" + Date.now(), title: b.title, when: "Next Week" }, ...(st.batch3pm.parked || [])];
+        schedPush(); render(); $("actionSheet").hidden = true; toast("Parked");
+      };
+    }
+    $("actionSheet").hidden = false;
+  }
+
+  function openAccount() {
+    const body = $("acctBody");
+    if (au) {
+      body.innerHTML = `
+        <p style="font-size:13.5px;color:var(--muted);margin:0 0 12px">Signed in via your shared Baseline / Supabase account. Status: <b style="color:var(--ink)">${esc(syncMsg)}</b></p>
+        <div class="act-row">
+          <button id="mSync" class="btn blue" type="button">Sync Now</button>
+          <button id="mOut" class="btn" type="button">Sign Out</button>
+        </div>
+      `;
+      $("mSync").onclick = () => { $("acctModal").hidden = true; pull(); };
+      $("mOut").onclick = () => { au = null; saveAuth(); syncMsg = "Signed out"; $("acctModal").hidden = true; updateChrome(); toast("Signed out"); };
+    } else {
+      body.innerHTML = `
+        <p style="font-size:13.5px;color:var(--muted);margin:0 0 12px">Enter the email you use for Baseline to sync your private Top 3, Recurring Loops, and live Google Calendar.</p>
+        <form id="mLogin">
+          <input id="mEmail" class="field" type="email" required placeholder="you@email.com" autocomplete="email" />
+          <button class="btn blue full" type="submit">Send Sign-In Link</button>
+        </form>
+        <div id="mMsg" style="font-size:13px;color:var(--muted);margin-top:8px"></div>
+      `;
+      $("mLogin").onsubmit = async (e) => {
+        e.preventDefault();
+        $("mMsg").textContent = "Sending link…";
+        $("mMsg").textContent = await sendMagicLink($("mEmail").value.trim());
+      };
+    }
+    $("acctModal").hidden = false;
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.classList && e.target.classList.contains("backdrop")) { e.target.hidden = true; return; }
+
+    const tb = e.target.closest("[data-tab]");
+    if (tb) { tab = tb.dataset.tab; history.replaceState(null, "", "#" + tab); render(); return; }
+
+    const dt = e.target.closest("[data-dtag]");
+    if (dt) { dumpTag = dt.dataset.dtag; render(); return; }
+
+    const qt = e.target.closest("[data-qtag]");
+    if (qt) {
+      qTag = qt.dataset.qtag;
+      $("qTagAuto").className = "btn" + (qTag === "auto" ? " tint" : "");
+      $("qTagUrg").className = "btn" + (qTag === "urgent" ? " amber" : "");
+      return;
+    }
+
+    if (e.target.id === "inboxSubmit") {
+      const box = $("inboxBox");
+      if (box && addDump(box.value, dumpTag)) { dumpTag = "auto"; }
+      return;
+    }
+
+    const delD = e.target.closest("[data-del-dump]");
+    if (delD) { st.dumps = (st.dumps || []).filter((d) => d.id !== delD.dataset.delDump); schedPush(); render(); toast("Cleared"); return; }
+
+    const prom = e.target.closest("[data-promote-rec]");
+    if (prom) {
+      const d = (st.dumps || []).find((x) => x.id === prom.dataset.promoteRec);
+      if (d) {
+        st.recurring = [{ id: "r_" + Date.now(), title: d.text, kind: "bounded", cadence: "Daily 10m (3:00 PM Batch)", durationMin: 10, rank: "Front-2", preferredSlot: "3:00–3:10 PM", retireCondition: "Tap Retire when finished", whySlot: "Promoted manually from Inbox.", status: "active", gcalBooked: false, gcalRequested: false, doneDay: "" }, ...(st.recurring || [])];
+        d.status = "triaged"; d.resolution = "Moved to Recurring Loops";
+        schedPush(); render(); toast("Added to Recurring Loops");
+      }
+      return;
+    }
+
+    const td = e.target.closest("[data-t-done]");
+    if (td) { const it = (st.top3 || []).find((x) => x.id === td.dataset.tDone); if (it) { it.status = it.status === "done" ? "open" : "done"; schedPush(); render(); toast(it.status === "done" ? "Done" : "Reopened"); } return; }
+
+    const rt = e.target.closest("[data-r-today]");
+    if (rt) { const r = (st.recurring || []).find((x) => x.id === rt.dataset.rToday); if (r) { r.doneDay = r.doneDay === st.day ? "" : st.day; schedPush(); render(); toast(r.doneDay === st.day ? "Checked off for today" : "Unchecked"); } return; }
+
+    const rg = e.target.closest("[data-r-gcal]");
+    if (rg) {
+      const r = (st.recurring || []).find((x) => x.id === rg.dataset.rGcal);
+      if (r) {
+        r.gcalRequested = true;
+        st.dumps = [{ id: "d_gcal_" + Date.now(), text: "APPROVE RECURRING GCAL: " + r.title + " (" + r.cadence + ", slot " + (r.suggestedSlotToday || r.preferredSlot) + ")", tag: "auto", at: hhmm(), createdMs: Date.now(), status: "new" }, ...(st.dumps || [])];
+        schedPush(); render(); toast("GCal booking queued");
+      }
+      return;
+    }
+
+    const rr = e.target.closest("[data-r-retire]");
+    if (rr) { const r = (st.recurring || []).find((x) => x.id === rr.dataset.rRetire); if (r) { r.status = r.status === "retired" ? "active" : "retired"; schedPush(); render(); toast(r.status === "retired" ? "Loop retired" : "Loop restored"); } return; }
+
+    const bd = e.target.closest("[data-b-done]");
+    if (bd) { const x = ((st.batch3pm && st.batch3pm.needsYou) || []).find((it) => it.id === bd.dataset.bDone); if (x) { x.status = x.status === "done" ? "open" : "done"; schedPush(); render(); toast(x.status === "done" ? "Cleared" : "Reopened"); } return; }
+
+    const bo = e.target.closest("[data-b-opt]");
+    if (bo) {
+      const x = ((st.batch3pm && st.batch3pm.needsYou) || []).find((it) => it.id === bo.dataset.bOpt);
+      if (x && x.options) { x.answer = x.options[+bo.dataset.oi]; x.status = "done"; schedPush(); render(); toast("Answer saved & cleared"); }
+      return;
+    }
+
+    const cp = e.target.closest("[data-copy-id]");
+    if (cp) {
+      const x = ((st.batch3pm && st.batch3pm.needsYou) || []).find((it) => it.id === cp.dataset.copyId);
+      if (x && x.copy) navigator.clipboard.writeText(x.copy).then(() => toast("Copied")).catch(() => toast("Select text manually"));
+      return;
+    }
+
+    const om = e.target.closest("[data-open-menu]");
+    if (om) { const [k, id] = om.dataset.openMenu.split(":"); openMenu(k, id); return; }
+  });
+
+  function openQuickDump() {
+    $("quickDumpBox").value = "";
+    $("quickIntuit").classList.remove("show");
+    $("dumpModal").hidden = false;
+    bindIntuitLive("quickDumpBox", "quickIntuit");
+    setTimeout(() => $("quickDumpBox").focus(), 40);
+  }
+
+  $("fabPlus").onclick = openQuickDump;
+  $("fabVoice").onclick = openQuickDump;
+  $("closeDump").onclick = () => ($("dumpModal").hidden = true);
+  $("quickDumpSubmit").onclick = () => {
+    if (addDump($("quickDumpBox").value, qTag)) { qTag = "auto"; $("dumpModal").hidden = true; }
+  };
+  $("syncBtn").onclick = () => pull();
+  $("acctBtn").onclick = openAccount;
+  $("closeAcct").onclick = () => ($("acctModal").hidden = true);
+  $("closeAction").onclick = () => ($("actionSheet").hidden = true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { $("acctModal").hidden = true; $("actionSheet").hidden = true; $("dumpModal").hidden = true; }
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      if (document.activeElement?.id === "inboxBox") { e.preventDefault(); addDump($("inboxBox").value, dumpTag); dumpTag = "auto"; }
+      if (document.activeElement?.id === "quickDumpBox") { e.preventDefault(); if (addDump($("quickDumpBox").value, qTag)) { qTag = "auto"; $("dumpModal").hidden = true; } }
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && au) pull(); });
+
+  render();
+  if (au) pull();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
