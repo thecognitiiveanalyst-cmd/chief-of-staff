@@ -20,6 +20,8 @@ test("Craft HTML contains all 4 views (Inbox, Today's 3, Schedule & Recurring, 3
   assert.match(html, /navigator\.serviceWorker\.register\("sw\.js"\)/);
   assert.doesNotMatch(html, /service_role|sb_secret_/i, "Secret keys must never appear in client HTML");
   assert.doesNotMatch(html, /thisguy8187|0126DC|3525-0655|6477|L0067|\$868|\$1,526|ZKXRCJ/i, "Personal finance/account details must never be hardcoded in public HTML");
+  assert.match(html, /isRecDoneToday/, "Recurring done-today check must guard empty doneDay/day");
+  assert.doesNotMatch(html, /r\.doneDay\s*===\s*st\.day/, "Never compare raw empty doneDay === empty st.day");
 });
 
 test("Inline JavaScript in Craft index.html parses cleanly with zero syntax errors", () => {

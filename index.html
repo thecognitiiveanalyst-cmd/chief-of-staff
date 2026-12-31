@@ -277,7 +277,7 @@
   const DEFAULT_STATE = {
     ts: 0,
     day: "",
-    dayLabel: "Sign in to sync",
+    dayLabel: "Today",
     pulse: { freeCash: "—", cliff: "—", pipeline: "—", workout: "—" },
     coachNote: "Sign in via ••• (or open in a browser already signed into Baseline) to load your private Top 3, Recurring Loops, GCal Schedule, and 3:00 PM Batch.",
     top3: [],
@@ -298,6 +298,8 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const hhmm = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const todayKey = () => st.day || new Date().toISOString().slice(0, 10);
+  const isRecDoneToday = (r) => Boolean(r && r.doneDay) && r.doneDay === todayKey();
 
   // Client-side instant recurring intuition (mirrors scripts/recurring-engine.mjs)
   function intuitLocal(text) {
@@ -456,7 +458,8 @@
 
   function updateChrome() {
     $("sdot").className = "status-dot" + (au ? "" : " off");
-    $("subline").textContent = (st.dayLabel || "Today") + " · " + syncMsg;
+    const dl = st.dayLabel || "Today";
+    $("subline").textContent = dl === syncMsg ? syncMsg : (dl + " · " + syncMsg);
     $("viewTitle").textContent = TITLES[tab] || "Today's 3";
     $("ct-inbox").textContent = (st.dumps || []).filter((d) => d.status === "new").length;
     $("ct-top3").textContent = (st.top3 || []).filter((t) => t.status !== "done").length;
@@ -514,7 +517,7 @@
   function renderTop3() {
     const p = st.pulse || {};
     const items = st.top3 || [];
-    const activeRecToday = (st.recurring || []).filter((r) => r.status !== "retired" && r.doneDay !== st.day);
+    const activeRecToday = (st.recurring || []).filter((r) => r.status !== "retired" && !isRecDoneToday(r));
     let h = `
       <div class="pulse-strip">
         <div class="pulse-card"><small>Free Cash</small><strong>${esc(p.freeCash || "—")}</strong></div>
@@ -579,7 +582,7 @@
       h += `<div class="list-card"><div class="empty">No active recurring loops yet. Dump an ongoing check (like eBay / FB Marketplace messages) and it appears here automatically.</div></div>`;
     } else {
       h += `<div class="list-card">` + active.map((r) => {
-        const doneToday = r.doneDay === st.day;
+        const doneToday = isRecDoneToday(r);
         return `
           <div class="task-row ${doneToday ? "done" : ""}">
             <button class="chk ${doneToday ? "on" : ""}" data-r-today="${esc(r.id)}" type="button">${doneToday ? CHECK_SVG : ""}</button>
@@ -818,12 +821,12 @@
       if (!r) return;
       $("sheetHeading").textContent = r.title.slice(0, 44);
       body.innerHTML = `
-        <button class="menu-item" id="rDoneToday"><span>${r.doneDay === st.day ? "Undo Done Today" : "Mark Done Today"}</span><span>✓</span></button>
+        <button class="menu-item" id="rDoneToday"><span>${isRecDoneToday(r) ? "Undo Done Today" : "Mark Done Today"}</span><span>✓</span></button>
         <button class="menu-item" id="rReqGcal"><span>${r.gcalBooked ? "Already on Google Calendar" : "Request Recurring GCal Block"}</span><span style="color:var(--blue)">GCal</span></button>
         <div class="menu-sep"></div>
         <button class="menu-item danger" id="rRet"><span>${r.status === "retired" ? "Restore Loop" : "Retire Loop (Sold / Finished)"}</span><span>✕</span></button>
       `;
-      $("rDoneToday").onclick = () => { r.doneDay = r.doneDay === st.day ? "" : st.day; schedPush(); render(); $("actionSheet").hidden = true; toast("Updated"); };
+      $("rDoneToday").onclick = () => { r.doneDay = isRecDoneToday(r) ? "" : todayKey(); schedPush(); render(); $("actionSheet").hidden = true; toast("Updated"); };
       $("rReqGcal").onclick = () => {
         r.gcalRequested = true;
         st.dumps = [{ id: "d_gcal_" + Date.now(), text: "BOOK RECURRING GCAL: " + r.title + " (" + r.cadence + ", slot " + (r.suggestedSlotToday || r.preferredSlot) + ")", tag: "auto", at: hhmm(), createdMs: Date.now(), status: "new" }, ...(st.dumps || [])];
@@ -919,7 +922,7 @@
     if (td) { const it = (st.top3 || []).find((x) => x.id === td.dataset.tDone); if (it) { it.status = it.status === "done" ? "open" : "done"; schedPush(); render(); toast(it.status === "done" ? "Done" : "Reopened"); } return; }
 
     const rt = e.target.closest("[data-r-today]");
-    if (rt) { const r = (st.recurring || []).find((x) => x.id === rt.dataset.rToday); if (r) { r.doneDay = r.doneDay === st.day ? "" : st.day; schedPush(); render(); toast(r.doneDay === st.day ? "Checked off for today" : "Unchecked"); } return; }
+    if (rt) { const r = (st.recurring || []).find((x) => x.id === rt.dataset.rToday); if (r) { r.doneDay = isRecDoneToday(r) ? "" : todayKey(); schedPush(); render(); toast(isRecDoneToday(r) ? "Checked off for today" : "Unchecked"); } return; }
 
     const rg = e.target.closest("[data-r-gcal]");
     if (rg) {

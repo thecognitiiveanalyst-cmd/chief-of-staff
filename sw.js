@@ -1,4 +1,4 @@
-const CACHE = "cos-v1";
+const CACHE = "cos-v2";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
